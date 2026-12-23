@@ -1,0 +1,30 @@
+# Stress of charged periodic cells with GAPW in CP2K
+
+Tests of the analytical stress tensor of charged periodic cells with `METHOD GAPW`: with Hartree-Fock exchange (HF, PBE0) and in later steps of molecular dynamics (also PBE).
+
+In a charged periodic cell, CP2K adds a uniform neutralising background charge. With GAPW, the energy of the one-centre densities in this background is proportional to charge/volume and gives a contribution to the stress. The current CP2K master (22 December 2026, commit 2f04891c6)
+
+1. leaves this contribution out when Hartree-Fock exchange is used,
+2. adds it in every SCF step from the second geometry on when no Hartree-Fock exchange is used,
+3. does not stop for low-spin ROKS and explicit-orbital SIC with Hartree-Fock exchange, although their stress is not implemented,
+4. leaves out the exchange-correlation stress of the kinetic energy functional in the Kim-Gordon method when Hartree-Fock exchange is used.
+
+## Test set
+
+The set was fixed before the first run; the molecular dynamics runs were added when error 2 was found, the Kim-Gordon runs when error 4 was suspected from reading the code. No case was removed.
+
+- Ten systems in small cells: LiHe⁺, H₃⁺, H₃⁻, BeHe²⁺, OH⁻, Li⁺ + HeH (doublet), LiH⁻ (doublet), and the neutral cells LiH, H₂O, LiHe (doublet); each with HF, PBE0 and PBE, at the Γ point (four-centre exchange) and with `3x3x2` k-points (RI-RS exchange).
+- Four-centre exchange with `2x2x2` k-points and ADMM (LiHe⁺, LiH⁻, LiH), ADMM at the Γ point (LiHe⁺, LiH), GPW with pseudopotentials (H₃⁺, H₃⁻).
+- Low-spin ROKS (H₂) and explicit-orbital SIC (H₃) with PBE0 and PBE.
+- Kim-Gordon method with GPW (three H₂ molecules in 4 x 4 x 12 Å, two in 5 x 5 x 8 Å) with PBE0 and PBE.
+- Half the finite-difference displacement for BeHe²⁺: the remaining 0.02 meV come from the finite differences; PBE alone has the same deviation.
+- Molecular dynamics with a time step of 1e-6 fs at 0 K for LiHe⁺, H₃⁻ and LiH: the atoms practically do not move, so the stress must be the same in all steps.
+
+Seven inputs did not converge with the first SCF settings, in both builds. H₃⁻, LiH⁻ and LiHe (doublet) with HF now use the orbital transformation method, Li⁺ + HeH with PBE0 at Γ uses `EPS_SCF 1.0E-7`. The three four-centre k-point inputs needed ADMM.
+
+## Files
+
+`make_inputs.py` writes all inputs `runs/<case>/in.inp`. `run_master.out.gz` is the output of the current CP2K master, `run_fix.out.gz` that of the pull request. `python3 table.py` prints the tables below (CP2K prints the virial in Ha; 1 Ha = 27211.386 meV).
+
+## All test cases
+

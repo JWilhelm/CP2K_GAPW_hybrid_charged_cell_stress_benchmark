@@ -1,0 +1,83 @@
+&GLOBAL
+  PRINT_LEVEL LOW
+  PROJECT stress
+  RUN_TYPE MD
+&END GLOBAL
+
+&FORCE_EVAL
+  METHOD Quickstep
+  STRESS_TENSOR ANALYTICAL
+  &DFT
+    POTENTIAL_FILE_NAME ALL_POTENTIALS
+    CHARGE -1
+    SORT_BASIS EXP
+    &MGRID
+      CUTOFF 300
+      REL_CUTOFF 50
+    &END MGRID
+    &QS
+      EPS_DEFAULT 1.0E-18
+      METHOD GAPW
+    &END QS
+    &SCF
+      EPS_SCF 1.0E-9
+      MAX_SCF 300
+      SCF_GUESS ATOMIC
+      EPS_EIGVAL 1.0E-12
+      &MIXING
+        ALPHA 0.2
+        BETA 0.5
+        METHOD BROYDEN_MIXING
+        NBROYDEN 8
+      &END MIXING
+      &PRINT
+        &RESTART OFF
+        &END RESTART
+      &END PRINT
+    &END SCF
+    &XC
+      &XC_FUNCTIONAL
+        &PBE
+          SCALE_X 1.0
+        &END PBE
+      &END XC_FUNCTIONAL
+    &END XC
+  &END DFT
+  &PRINT
+    &STRESS_TENSOR ON
+      COMPONENTS
+    &END STRESS_TENSOR
+  &END PRINT
+  &SUBSYS
+    &CELL
+      ABC 5.2 5.1 5.4
+      PERIODIC XYZ
+    &END CELL
+    &COORD
+      H 0.30 0.35 0.25
+      H 1.35 0.45 0.30
+      H 0.20 0.55 1.45
+    &END COORD
+    &KIND H
+      POTENTIAL ALL
+      &BASIS ORB
+        3
+        1 0 0 2 2
+        0.5 1.0 0.0
+        1.4 0.0 1.0
+        1 0 0 1 1
+        12.0 1.0
+        1 1 1 1 1
+        0.8 1.0
+      &END BASIS
+    &END KIND
+  &END SUBSYS
+&END FORCE_EVAL
+&MOTION
+  &MD
+    ENSEMBLE NVE
+    STEPS 3
+    TEMPERATURE 0.0
+    TIMESTEP 1.0E-6
+  &END MD
+&END MOTION
